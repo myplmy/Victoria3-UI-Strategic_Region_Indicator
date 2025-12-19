@@ -12,6 +12,9 @@
 
 types state_panel_types
 {
+    ### Uboy.UI-StrategicRegionIndicator Comment
+    # It's overrides original state_panel_overview_content of gui/states_panel.gui
+    ### Uboy.UI-StrategicRegionIndicator Comment End
 
 	type state_panel_overview_content = flowcontainer {
 		ignoreinvisible = yes
@@ -823,8 +826,7 @@ types state_panel_types
 			}
 
 			state_panel_status_item_small = {
-				visible = "[State.GetStateRegion.HasDevastation]"
-				datacontext = "[State.GetStateRegion]"
+				visible = "[State.HasDevastation]"
 				tooltip = "TOOLTIP_STATE_DEVASTATION"
 
 				blockoverride "texture" {
