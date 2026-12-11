@@ -33,9 +33,10 @@ types state_panel_types
 				effectname = "NoHighlight"
 				distribute_visual_state = no
 				inherit_visual_state = no
-				using = fade_top_illus
+				using = illus_top_shadow_bottom_fade
 
 				vfx = {
+					size = { 100% 83% }
 					blockoverride "entity_instance" {
 						entity_instance = "[State.GetBestTextureEffect]"
 					}
@@ -46,8 +47,25 @@ types state_panel_types
 				}
 			}
 
+			### FACTION
+			flowcontainer = {
+				ignoreinvisible = yes
+				parentanchor = bottom|left
+				margin = { 15 10 }
+				visible = "[And(ObjectsEqual(GetMetaPlayer.GetPlayedOrObservedCountry.Self, State.GetOwner), GetScriptedGui('je_meiji_restoration_get_faction_sgui').IsShown( GuiScope.SetRoot( State.MakeScope ).End ) )]"
+				tooltip = "DOMAIN_FROM_STATE_FULL"
+
+				ep2_meiji_restoration_faction_button = {
+					datacontext = "[GetPlayerJournalEntry('je_meiji_restoration')]"
+					blockoverride "onclick" {
+						onclick = "[InformationPanelBar.OpenJournalEntryPanel(JournalEntry.AccessSelf)]"
+					}
+				}
+			}
+
 			### FLAG
 			flowcontainer = {
+				ignoreinvisible = yes
 				spacing = 15
 				margin_left = 10
 				margin_top = 15
@@ -138,70 +156,91 @@ types state_panel_types
 				}
 			}
 
-
-
 			flowcontainer = {
-				visible = "[Not(IsDataModelEmpty(State.AccessStateRegion.AccessTraits))]"
-				datamodel = "[State.AccessStateRegion.AccessTraits]"
+				direction = vertical
 				parentanchor = top|right
 				widgetanchor = top|right
-				position =  { -15 15 }
+				margin = { 15 10 }
 				spacing = 5
 
-				item = {
-					icon = {
-						size = { 45 45 }
-						tooltip = "TOOLTIP_STATE_TRAIT"
-						onmousehierarchyenter = "[AccessHighlightManager.HighlightStateTrait(StateTrait.Self)]"
-						onmousehierarchyleave = "[AccessHighlightManager.RemoveHighlight]"
-						alwaystransparent = no
-						texture = "[StateTrait.GetTexture]"
-					}
-				}
-			}
-
-			# Harvest conditions and Famine
-			flowcontainer = {
-				parentanchor = top|right
-				widgetanchor = top|right
-				position =  { -15 65 }
-				spacing = 5
-
-				# Harvest conditions
 				flowcontainer = {
-					visible = "[Not(IsDataModelEmpty(State.GetHarvestConditions))]"
-					datamodel = "[State.GetHarvestConditions]"
-					spacing = 5
+					visible = "[Not(IsDataModelEmpty(State.AccessStateRegion.AccessTraits))]"
+					datamodel = "[State.AccessStateRegion.AccessTraits]"
+					parentanchor = top|right
+					spacing = 3
 
 					item = {
 						icon = {
 							size = { 45 45 }
-							using = tooltip_se
-							onmousehierarchyenter = "[AccessHighlightManager.HighlightHarvestConditionArea(HarvestCondition.GetArea.Self)]"
+							tooltip = "TOOLTIP_STATE_TRAIT"
+							onmousehierarchyenter = "[AccessHighlightManager.HighlightStateTrait(StateTrait.Self)]"
 							onmousehierarchyleave = "[AccessHighlightManager.RemoveHighlight]"
 							alwaystransparent = no
-							texture = "[HarvestCondition.GetType.GetIcon]"
-
-							tooltipwidget = {
-								FancyTooltip_HarvestCondition = {}
-							}
+							texture = "[StateTrait.GetTexture]"
 						}
 					}
 				}
 
-				# Famine icon
+				# Harvest conditions and Famine
+				flowcontainer = {
+					parentanchor = top|right
+					widgetanchor = top|right
+					#position =  { -15 65 }
+					spacing = 3
+
+					# Harvest conditions
+					flowcontainer = {
+						visible = "[Not(IsDataModelEmpty(State.GetHarvestConditions))]"
+						datamodel = "[State.GetHarvestConditions]"
+						spacing = 3
+
+						item = {
+							icon = {
+								size = { 45 45 }
+								using = tooltip_se
+								onmousehierarchyenter = "[AccessHighlightManager.HighlightHarvestConditionArea(HarvestCondition.GetArea.Self)]"
+								onmousehierarchyleave = "[AccessHighlightManager.RemoveHighlight]"
+								alwaystransparent = no
+								texture = "[HarvestCondition.GetType.GetIcon]"
+
+								tooltipwidget = {
+									FancyTooltip_HarvestCondition = {}
+								}
+							}
+						}
+					}
+
+					# Famine icon
+					icon = {
+						visible = "[State.HasFamine]"
+						tooltip = "[State.GetFamineDesc]"
+						using = tooltip_se
+						size = { 45 45 }
+						texture = "gfx/interface/backgrounds/round_button_bg.dds"
+						using = clickthrough_blocker
+
+						icon = {
+							size = { 45 45 }
+							parentanchor = center
+							texture = "gfx/interface/icons/famine_icons/famine_icon.dds"
+						}
+					}
+				}
+
+				# Cold icon
 				icon = {
-					visible = "[State.HasFamine]"
-					tooltip = "[State.GetFamineDesc]"
+					visible = "[State.GetStateRegion.HasModerateOrSevereCold]"
+					tooltip = "[State.GetColdDesc]"
 					using = tooltip_se
-					size = { 50 50 }
+					size = { 45 45 }
 					texture = "gfx/interface/backgrounds/round_button_bg.dds"
 					using = clickthrough_blocker
+					parentanchor = right
 
 					icon = {
-						size = { 50 50 }
+						size = { 40 40 }
 						parentanchor = center
-						texture = "gfx/interface/icons/famine_icons/famine_icon.dds"
+						texture = "gfx/interface/icons/generic_icons/cold_value.dds"
 					}
 				}
 			}
@@ -425,8 +464,6 @@ types state_panel_types
 			ignoreinvisible = yes
 
             ###Uboy.UI-StrategicRegionIndicator
-
-            
 			state_panel_status_item_small = {
                 onmousehierarchyenter = "[SetTempMapModeByKey('mm_strategic_region')]"
                 onmousehierarchyleave = "[RemoveTempMapMode]"
@@ -460,8 +497,6 @@ types state_panel_types
 					}
 				}
 			}
-
-
             ###Uboy.UI-StrategicRegionIndicator END
 
 			state_panel_status_item_small = {
@@ -677,27 +712,6 @@ types state_panel_types
 			}
 
 			state_panel_status_item_small = {
-				visible = "[State.HasConstructionQueued]"
-				datacontext = "[State.AccessOwner]"
-				tooltip = "CONSTRUCTION_QUEUE_TOOLTIP"
-
-				blockoverride "texture" {
-					texture = "gfx/interface/icons/state_status_icons/has_construction.dds"
-				}
-
-				blockoverride "name" {
-					datacontext = "[State.AccessOwner]"
-					text = "STATE_CONSTRUCTION"
-				}
-
-				blockoverride "goto" {
-					visible = "[State.IsOwner(GetPlayer)]"
-					tooltip = "GO_TO_BUTTON_CONSTRUCTION_QUEUE"
-					onclick = "[InformationPanelBar.OpenConstructionPanel(GetPlayer.Self)]"
-				}
-			}
-
-			state_panel_status_item_small = {
 				visible = "[State.IsMassMigrationTarget]"
 				tooltip = "TOOLTIP_MASS_MIGRATION_TARGET"
 
@@ -732,6 +746,76 @@ types state_panel_types
 
 				blockoverride "name" {
 					text = "TOOLTIP_HOMELANDS"
+				}
+			}
+
+			#COSSACK HOST DISBAND
+			state_panel_status_item_small = {
+				visible = "[State.HasBuilding('building_cossack_host')]"
+				tooltip = "TOOLTIP_STATE_COSSACK_HOST"
+
+				blockoverride "texture" {
+					texture = "gfx/interface/icons/state_status_icons/establish_cossack_host.dds"
+				}
+
+				blockoverride "name" {
+					text = "STATE_COSSACK_HOST_STATUS"
+				}
+
+				blockoverride "goto" {
+
+				}
+
+				blockoverride "navigation_button" {
+					button_icon_goto = {
+						position = { -5 5 }
+						parentanchor = top|right
+						size = { 25 25 }
+						datacontext = "[State.AccessBuilding('building_cossack_host')]"
+						tooltip = "GO_TO_BUTTON_BUILDING"
+						onclick = "[InformationPanelBar.OpenBuildingDetailsPanel(Building.AccessSelf)]"
+					}
+				}
+
+				blockoverride "extra_widget" {
+					button = {
+						visible = "[ObjectsEqual(State.GetOwner.Self, GetPlayer.Self)]"
+						enabled = "[IsValid( State.DisbandCossackHost )]"
+						onclick = "[PopupManager.AskConfirmation( State.DisbandCossackHost )]"
+						size = { 160 40 }
+						align = left|nobaseline
+						margin_left = 10
+						text = "DISBAND_COSSACK_HOST"
+						tooltip = "TOOLTIP_DISBAND_COSSACK_HOST"
+						using = default_button
+					}
+				}
+			}
+
+			#COSSACK HOST ESTABLISH
+			state_panel_status_item_small = {
+				visible = "[And(Not(State.HasBuilding('building_cossack_host')), And(ObjectsEqual(State.GetOwner.Self, GetPlayer.Self), GetPlayer.CanFoundCossackHost))]"
+				tooltip = "TOOLTIP_STATE_NO_COSSACK_HOST"
+
+				blockoverride "texture" {
+					texture = "gfx/interface/icons/state_status_icons/establish_cossack_host.dds"
+				}
+
+				blockoverride "name" {
+					text = "STATE_NO_COSSACK_HOST_STATUS"
+				}
+
+				blockoverride "extra_widget" {
+					button = {
+						enabled = "[IsValid( State.EstablishCossackHost )]"
+						onclick = "[Execute( State.EstablishCossackHost )]"
+						size = { 160 40 }
+						align = left|nobaseline
+						margin_left = 10
+						text = "ESTABLISH_COSSACK_HOST_BUTTON"
+						tooltip = "TOOLTIP_ESTABLISH_COSSACK_HOST"
+						using = default_button
+					}
 				}
 			}
 
@@ -853,7 +937,21 @@ types state_panel_types
 			}
 
 			state_panel_status_item_small = {
+				visible = "[State.IsBeingBombarded]"
+				tooltip = "TOOLTIP_STATE_BOMBARDMENT"
+
+				blockoverride "texture" {
+					texture = "gfx/interface/icons/commander_order_icons/bomb_shores.dds"
+				}
+
+				blockoverride "name" {
+					text = "STATE_BOMBARDMENT"
+				}
+			}
+
+			state_panel_status_item_small = {
 				tooltip = "STATE_WORLD_MARKET_ACCESS_DESC"
+				tooltip_enabled = "[Not(RightClickMenuManager.IsConstructionAmountMenuOpen)]"
 				alwaystransparent = no
 
 				blockoverride "texture" {
@@ -875,7 +973,9 @@ types state_panel_types
 					button_icon_plus_action = {
 						visible = "[And(IsValid( Building.QueueConstruction ), EqualTo_int32(State.GetTradeCapacity,'(int32)0'))]"
 						tooltip = "[Building.GetQueueConstructionTooltip]"
+						tooltip_enabled = "[Not(RightClickMenuManager.IsConstructionAmountMenuOpenFor( Building.Self ))]"
 						onclick = "[Execute( Building.QueueConstruction )]"
+						onrightclick = "[RightClickMenuManager.ToggleConstructionAmountMenu( Building.Self, PdxGuiWidget.AccessSelf )]"
 
 						position = { -5 5 }
 						size = { 25 25 }
@@ -896,43 +996,62 @@ types state_panel_types
 			}
 
 			state_panel_status_item_small = {
-				tooltip = "STATE_TRADE_CAPACITY_DESC"
 				visible = "[GreaterThan_int32(State.GetTradeCapacity,'(int32)0')]"
 				alwaystransparent = no
+				tooltip_enabled = "[Not(RightClickMenuManager.IsConstructionAmountMenuOpen)]"
+				tooltip = "STATE_TRADE_CAPACITY_DESC"
+
+				blockoverride "spacing" {
+					spacing = 2
+				}
 
 				blockoverride "texture" {
 					texture = "gfx/interface/icons/state_status_icons/trade_capacity.dds"
 				}
 
-				blockoverride "name" {
-					text = "STATE_TRADE_CAPACITY"
-				}
+				blockoverride "title" {
+					allow_outside = yes
 
-				blockoverride "goto" {
+					widget = {
+						size = { 160 20 }
+						allow_outside = yes
 
-				}
-
-				blockoverride "navigation_button" {
-					flowcontainer = {
-						position = { -5 5 }
-						parentanchor = top|right
-						datacontext = "[State.AccessBuilding('building_trade_center')]"
-						spacing = 1
-
-						button_icon_plus_action = {
-							size = { 25 25 }
-							visible = "[IsValid( Building.QueueConstruction )]"
-							tooltip = "[Building.GetQueueConstructionTooltip]"
-							onclick = "[Execute( Building.QueueConstruction )]"
+						textbox = {
+							parentanchor = vcenter
+							max_width = 105
+							autoresize = yes
+							align = nobaseline
+							using = elide_fontsize_min
+							raw_text = "[concept_trade_capacity]"
 						}
 
-						button_icon_goto = {
-							size = { 25 25 }
-							tooltip = "GO_TO_BUTTON_BUILDING"
-							onclick = "[InformationPanelBar.OpenBuildingDetailsPanel(Building.AccessSelf)]"
+						flowcontainer = {
+							parentanchor = right|vcenter
+							datacontext = "[State.AccessBuilding('building_trade_center')]"
+
+							button_icon_plus_action = {
+								visible = "[IsValid( Building.QueueConstruction )]"
+								size = { 25 25 }
+								onclick = "[Execute( Building.QueueConstruction )]"
+								onrightclick = "[RightClickMenuManager.ToggleConstructionAmountMenu( Building.Self, PdxGuiWidget.AccessSelf )]"
+								tooltip_enabled = "[Not(RightClickMenuManager.IsConstructionAmountMenuOpenFor( Building.Self ))]"
+								tooltip = "[Building.GetQueueConstructionTooltip]"
+							}
+
+							button_icon_goto = {
+								size = { 25 25 }
+								onclick = "[InformationPanelBar.OpenBuildingDetailsPanel(Building.AccessSelf)]"
+								tooltip = "GO_TO_BUTTON_BUILDING"
+							}
 						}
 					}
 				}
+
+				blockoverride "name" {
+					text = "STATE_TRADE_CAPACITY_CONDENSED"
+				}
+
+				blockoverride "navigation_button" {}
 
 				blockoverride "extra_widget" {
 					flowcontainer = {
@@ -978,6 +1097,7 @@ types state_panel_types
 			state_panel_status_item_small = {
 				name = "tutorial_highlight_state_infrastructure"
 				tooltip = "STATE_INFRASTRUCTURE_DESC"
+				tooltip_enabled = "[Not(RightClickMenuManager.IsConstructionAmountMenuOpen)]"
 				alwaystransparent = no
 
 				blockoverride "texture" {
@@ -996,13 +1116,16 @@ types state_panel_types
 						datacontext = "[State.GetBuilding('building_railway')]"
 						visible = "[IsValid( Building.QueueConstruction )]"
 						tooltip = "[Building.GetQueueConstructionTooltip]"
+						tooltip_enabled = "[Not(RightClickMenuManager.IsConstructionAmountMenuOpenFor( Building.Self ))]"
 						onclick = "[Execute( Building.QueueConstruction )]"
+						onrightclick = "[RightClickMenuManager.ToggleConstructionAmountMenu( Building.Self, PdxGuiWidget.AccessSelf )]"
 					}
 				}
 			}
 
 			state_panel_status_item_small = {
 				tooltip = "STATE_TAX_CAPACITY_DESC"
+				tooltip_enabled = "[Not(RightClickMenuManager.IsConstructionAmountMenuOpen)]"
 				alwaystransparent = no
 
 				blockoverride "texture" {
@@ -1021,8 +1144,31 @@ types state_panel_types
 						datacontext = "[State.GetBuilding('building_government_administration')]"
 						visible = "[IsValid( Building.QueueConstruction )]"
 						tooltip = "[Building.GetQueueConstructionTooltip]"
+						tooltip_enabled = "[Not(RightClickMenuManager.IsConstructionAmountMenuOpenFor( Building.Self ))]"
 						onclick = "[Execute( Building.QueueConstruction )]"
+						onrightclick = "[RightClickMenuManager.ToggleConstructionAmountMenu( Building.Self, PdxGuiWidget.AccessSelf )]"
 					}
+				}
+			}
+
+			state_panel_status_item_small = {
+				visible = "[State.HasConstructionQueued]"
+				datacontext = "[State.AccessOwner]"
+				tooltip = "CONSTRUCTION_QUEUE_TOOLTIP"
+
+				blockoverride "texture" {
+					texture = "gfx/interface/icons/state_status_icons/has_construction.dds"
+				}
+
+				blockoverride "name" {
+					datacontext = "[State.AccessOwner]"
+					text = "STATE_CONSTRUCTION"
+				}
+
+				blockoverride "goto" {
+					visible = "[State.IsOwner(GetPlayer)]"
+					tooltip = "GO_TO_BUTTON_CONSTRUCTION_QUEUE"
+					onclick = "[InformationPanelBar.OpenConstructionPanel(GetPlayer.Self)]"
 				}
 			}
 
@@ -1113,6 +1259,19 @@ types state_panel_types
 
 				blockoverride "name" {
 					text = "TOOLTIP_CLAIMS"
+				}
+			}
+
+			state_panel_status_item_small = {
+				visible = "[State.GetStateRegion.HasModerateOrSevereCold]"
+				tooltip = "[State.GetColdDesc]"
+
+				blockoverride "texture" {
+					texture = "gfx/interface/icons/generic_icons/cold_value.dds"
+				}
+
+				blockoverride "name" {
+					text = "STATE_STATUS_ITEM_COLD"
 				}
 			}
 
